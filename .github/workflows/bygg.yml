@@ -1,0 +1,46 @@
+name: Bygg
+
+# Testerna vid varje PR och push. Programmet byggs till en .exe på Windows, och på main läggs den
+# under releasen "senaste", så att länken att ladda ner den aldrig byter adress.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest==8.3.4
+      - run: pytest -q
+
+  exe:
+    needs: tester
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyinstaller==6.11.1
+      - run: pyinstaller --onefile --windowed --name Loggprogrammet --paths . start.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Loggprogrammet
+          path: dist/Loggprogrammet.exe
+      - name: Lägg den under releasen
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view senaste >/dev/null 2>&1 || \
+            gh release create senaste --title "Loggprogrammet" \
+              --notes "Den senaste byggda versionen. Ladda ner Loggprogrammet.exe och dubbelklicka."
+          gh release upload senaste dist/Loggprogrammet.exe --clobber
