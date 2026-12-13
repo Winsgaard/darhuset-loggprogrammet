@@ -1,4 +1,5 @@
-"""Fönstret efter en wipe: dödsfallen i ordning, och raidledaren klickar på det där pullen var förlorad.
+"""Fönstret efter en wipe: dödsfallen och fasbytena i ordning, och raidledaren klickar på det där
+pullen var förlorad. Ett fasbyte betyder att wipen började när fasen började.
 
 Det lägger sig överst i nedre högra hörnet, så att det syns över spelet i fönsterläge utan ram.
 Det tar inte fokus från spelet av sig självt. Väljs inget inom två minuter, eller stängs fönstret,
@@ -10,6 +11,7 @@ from __future__ import annotations
 import tkinter as tk
 from collections.abc import Callable
 
+from loggprogrammet.faser import Fas
 from loggprogrammet.loggrader import Dod
 from loggprogrammet.pullar import Pull, kort_namn
 
@@ -19,7 +21,7 @@ KANT = 24
 
 
 class Valet:
-    def __init__(self, rot: tk.Tk, pull: Pull, klart: Callable[[Pull, Dod | None], None]) -> None:
+    def __init__(self, rot: tk.Tk, pull: Pull, klart: Callable[[Pull, Dod | Fas | None], None]) -> None:
         self.pull, self._klart, self._kvar = pull, klart, SEKUNDER
         self.f = f = tk.Toplevel(rot)
         f.title(f"{pull.boss} {pull.svarighetsgrad}")
@@ -32,12 +34,15 @@ class Valet:
             font=("Segoe UI", 11, "bold"),
         ).grid(row=0, column=0, columnspan=99, sticky="w", padx=10, pady=(8, 4))
 
-        for i, d in enumerate(pull.dodsfall):
+        for i, h in enumerate(pull.i_ordning()):
+            # Fasbytet står i fetstil, så att det syns som ett streck mellan dödsfallen.
+            fas = isinstance(h, Fas)
             tk.Button(
-                f, text=f"{pull.in_i_pullen(d)}   {kort_namn(d.namn)}", anchor="w", width=22,
-                font=("Segoe UI", 10), command=lambda d=d: self._val(d),
+                f, text=f"{pull.in_i_pullen(h)}   {h.namn if fas else kort_namn(h.namn)}", anchor="w",
+                width=22, font=("Segoe UI", 10, "bold") if fas else ("Segoe UI", 10),
+                command=lambda h=h: self._val(h),
             ).grid(row=1 + i % PER_SPALT, column=i // PER_SPALT, sticky="we", padx=4, pady=1)
-        if not pull.dodsfall:
+        if not pull.i_ordning():
             tk.Label(f, text="No deaths", font=("Segoe UI", 10)).grid(row=1, column=0, padx=10)
 
         self._nedrakning = tk.Label(f, font=("Segoe UI", 9), fg="#777")
@@ -61,7 +66,7 @@ class Valet:
         self._kvar -= 1
         self._efter = self.f.after(1000, self._ticka)
 
-    def _val(self, d: Dod | None) -> None:
+    def _val(self, d: Dod | Fas | None) -> None:
         if not self.f.winfo_exists():
             return
         self.f.after_cancel(self._efter)

@@ -77,6 +77,29 @@ def test_dodsfall_mellan_pullar_raknas_inte() -> None:
     assert pull.dodsfall == []
 
 
+ULATEK = START.replace("3009", "3492")
+ULATEK_SLUT = '12/9/2026 20:20:30.0000-1  ENCOUNTER_END,3492,"Ula\'tek",16,20,0,387000'
+DOD_VID_P2 = DOD_KALLE.replace("20:16:34.5000", "20:16:57.2234")
+
+
+def test_fasbytena_ar_fasta_tider() -> None:
+    """P2 2:54, I1 5:19 och P3 6:14 på Mythic, och bara de pullen hann till."""
+    [pull] = handelser(ULATEK, DOD_VID_P2, ULATEK_SLUT)
+    assert [(f.namn, pull.in_i_pullen(f)) for f in pull.faser] == [("P2", "2:54"), ("I1", "5:19"), ("P3", "6:14")]
+    # Kalle dog precis när P2 började: fasbytet står först.
+    assert [type(h).__name__ for h in pull.i_ordning()] == ["Fas", "Dod", "Fas", "Fas"]
+    [kort] = handelser(ULATEK, ULATEK_SLUT.replace("20:20:30", "20:18:00"))
+    assert [f.namn for f in kort.faser] == ["P2"]
+
+
+def test_inga_gissade_faser() -> None:
+    """En annan boss eller svårighetsgrad har inga tider, och får inga fasknappar."""
+    [annan] = handelser(START, WIPE)
+    assert annan.faser == []
+    heroic = handelser(ULATEK.replace(",16,", ",15,"), ULATEK_SLUT.replace(",16,", ",15,"))
+    assert heroic[0].faser == []
+
+
 def test_kort_namn() -> None:
     assert kort_namn("Kalle-Kazzak") == "Kalle"
     assert kort_namn("Kalle") == "Kalle"

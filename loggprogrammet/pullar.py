@@ -1,10 +1,12 @@
-"""Pullen som pågår: från bossens början till dess slut, med spelarna som dog under tiden."""
+"""Pullen som pågår: från bossens början till dess slut, med spelarna som dog under tiden och
+fasbytena den hann till."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
+from loggprogrammet.faser import FASBYTEN, Fas
 from loggprogrammet.loggrader import Dod, Slut, Start
 
 SVARIGHETER = {14: "Normal", 15: "Heroic", 16: "Mythic", 17: "LFR"}
@@ -34,8 +36,19 @@ class Pull:
     def langd(self) -> str:
         return klocka((self.slut - self.start).total_seconds())
 
-    def in_i_pullen(self, d: Dod) -> str:
-        return klocka((d.tid - self.start).total_seconds())
+    @property
+    def faser(self) -> list[Fas]:
+        """Fasbytena pullen hann till. De är fasta tider från bossens början, se `faser.py`."""
+        byten = [Fas(self.start + timedelta(seconds=s), namn) for s, namn in FASBYTEN.get((self.boss_id, self.svarighet), ())]
+        return [f for f in byten if f.tid < self.slut]
+
+    def in_i_pullen(self, h: Dod | Fas) -> str:
+        return klocka((h.tid - self.start).total_seconds())
+
+    def i_ordning(self) -> list[Dod | Fas]:
+        """Dödsfallen och fasbytena i tidsordning. Ett fasbyte går före ett dödsfall i samma
+        ögonblick: den som dör när fasen börjar dör i den."""
+        return sorted([*self.dodsfall, *self.faser], key=lambda h: (h.tid, isinstance(h, Dod)))
 
 
 def kort_namn(namn: str) -> str:
