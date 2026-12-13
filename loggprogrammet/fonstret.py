@@ -5,6 +5,9 @@ nätet: Windows säger inte pålitligt till när en fil som spelet håller öppe
 
 Knappen Update frågar GitHub bara när någon klickar; arbetet står i `uppdateringen.py`. Hämtningen
 går i en egen tråd så att fönstret och följaren inte står still under tiden.
+
+Valet efter en wipe skickas till sajten (`sandningen.py`), och vad sajten svarade står sist på
+pullens rad. Nyckeln klistras in med Site key och provas mot sajten direkt.
 """
 
 from __future__ import annotations
@@ -13,13 +16,14 @@ import threading
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, simpledialog
 
-from loggprogrammet import installningar, uppdateringen
+from loggprogrammet import installningar, sajten, uppdateringen
 from loggprogrammet.foljaren import Foljaren
 from loggprogrammet.faser import Fas
 from loggprogrammet.loggrader import Dod, las
 from loggprogrammet.pullar import Pull, Pullar, kort_namn
+from loggprogrammet.sandningen import Rad, Sandningen
 from loggprogrammet.uppdateringen import Senaste
 from loggprogrammet.valet import Valet
 from loggprogrammet.version import VERSION
@@ -43,8 +47,17 @@ class Fonstret:
         self.uppdatering = tk.Button(topp, text="Update", width=11, command=self.uppdatera)
         self.uppdatering.pack(side="right", padx=(0, 6))
 
+        sajt = tk.Frame(rot)
+        sajt.pack(fill="x", padx=10, pady=(0, 6))
+        self.sajt = tk.Label(sajt, anchor="w", font=("Segoe UI", 9))
+        self.sajt.pack(side="left", fill="x", expand=True)
+        tk.Button(sajt, text="Site key…", command=self.ny_nyckel).pack(side="right")
+        self.sajt.config(text="Site: key saved" if installningar.nyckel() else "Site: no key")
+
         self.lista = tk.Listbox(rot, font=("Segoe UI", 10), activestyle="none")
         self.lista.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        self.rader: list[Rad] = []
+        self.sandningen = Sandningen(rot, self.rita)
 
         mapp = installningar.loggmapp()
         if mapp:
@@ -97,14 +110,44 @@ class Fonstret:
     def valt(self, pull: Pull, d: Dod | Fas | None) -> None:
         if d is None:
             self.skriv(pull, "Wipe · site decides")
-        elif isinstance(d, Fas):
-            self.skriv(pull, f"Wipe · cut at {pull.in_i_pullen(d)} {d.namn}")
-        else:
-            self.skriv(pull, f"Wipe · cut at {pull.in_i_pullen(d)} {kort_namn(d.namn)}")
+            return
+        namn = d.namn if isinstance(d, Fas) else kort_namn(d.namn)
+        rad = self.skriv(pull, f"Wipe · cut at {pull.in_i_pullen(d)} {namn}")
+        self.sandningen.skicka(pull, d, rad)
 
-    def skriv(self, pull: Pull, vad: str) -> None:
-        rad = f"{pull.slut:%H:%M}  {pull.boss} {pull.svarighetsgrad}  {pull.langd}  {vad}"
-        self.lista.insert(0, rad)
+    def skriv(self, pull: Pull, vad: str) -> Rad:
+        rad = Rad(f"{pull.slut:%H:%M}  {pull.boss} {pull.svarighetsgrad}  {pull.langd}  {vad}")
+        self.rader.insert(0, rad)
+        self.lista.insert(0, str(rad))
+        return rad
+
+    def rita(self, rad: Rad) -> None:
+        """Skriver om en rad när sajten svarat."""
+        i = self.rader.index(rad)
+        self.lista.delete(i)
+        self.lista.insert(i, str(rad))
+
+    def ny_nyckel(self) -> None:
+        nyckel = simpledialog.askstring("Site key", "Key from darhuset.app, Admin → System:", parent=self.rot)
+        if not nyckel or not nyckel.strip():
+            return
+        installningar.spara_nyckel(nyckel.strip())
+        self.sajt.config(text="Site: checking…")
+        threading.Thread(target=self._prova, args=(nyckel.strip(),), daemon=True).start()
+
+    def _prova(self, nyckel: str) -> None:
+        try:
+            sajten.prova(nyckel)
+        except sajten.FelNyckel:
+            self.rot.after(0, self.sajt.config, {"text": "Site: wrong key"})
+        except Exception as fel:
+            self.rot.after(0, self.sajt.config, {"text": f"Site: not reached ({fel})"})
+        else:
+            self.rot.after(0, self._ansluten)
+
+    def _ansluten(self) -> None:
+        self.sajt.config(text="Site: connected")
+        self.sandningen.igen()
 
     def uppdatera(self) -> None:
         if not uppdateringen.installerat():
