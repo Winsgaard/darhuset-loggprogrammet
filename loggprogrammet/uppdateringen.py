@@ -1,7 +1,7 @@
 """Knappen Update: programmet hämtar den senaste installationen från GitHub och kör den tyst.
 
 Inget kollas av sig självt, bara när någon klickar. Releasen `senaste` bär två filer:
-`Loggprogrammet-setup.exe` och `version.txt`, med versionen på första raden och setup-filens
+`WipeCall-setup.exe` och `version.txt`, med versionen på första raden och setup-filens
 SHA-256 på andra. Stämmer inte summan körs inget — en halv nedladdning är värre än ingen.
 
 Setup-filen sparas i Windows tillfälliga mapp och läses in en gång till innan den körs. Har
@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 RELEASE = "https://github.com/Winsgaard/darhuset-loggprogrammet/releases/download/senaste/"
-SETUP = "Loggprogrammet-setup.exe"
+SETUP = "WipeCall-setup.exe"
 SEKUNDER = 60
 TYST = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/FORCECLOSEAPPLICATIONS"]
 
