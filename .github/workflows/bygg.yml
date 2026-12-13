@@ -34,27 +34,39 @@ jobs:
       - name: Versionen bakas in
         shell: bash
         run: printf 'VERSION = "%s"\n' "${GITHUB_SHA::7}" > loggprogrammet/version.py
-      - run: pyinstaller --onefile --windowed --name Loggprogrammet --paths . start.py
+      # En mapp, inte en enda .exe: en fil som packar upp sig själv vid varje start är det som
+      # får Windows att gissa på trojan. Mappen läggs i installationen nedan.
+      - run: pyinstaller --onedir --windowed --name Loggprogrammet --paths . start.py
+      - name: Installationen
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=$("$env:GITHUB_SHA".Substring(0, 7))" installation.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Versionsfilen
         shell: bash
         run: |
-          summa=$(sha256sum dist/Loggprogrammet.exe | cut -d' ' -f1)
+          summa=$(sha256sum dist/Loggprogrammet-setup.exe | cut -d' ' -f1)
           printf '%s\n%s\n' "${GITHUB_SHA::7}" "$summa" > dist/version.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Loggprogrammet
           path: |
-            dist/Loggprogrammet.exe
+            dist/Loggprogrammet-setup.exe
             dist/version.txt
-      # .exe-filen först och version.txt sist, så att ingen hittar en version vars fil inte finns.
+      # Setup-filen först och version.txt sist, så att ingen hittar en version vars fil inte finns.
+      # Den gamla Loggprogrammet.exe från tiden före installationen tas bort ur releasen.
       - name: Lägg den under releasen
         if: github.event_name == 'push'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          noter="Ladda ner Loggprogrammet-setup.exe och kör den. Därefter uppdaterar knappen Update programmet."
           gh release view senaste >/dev/null 2>&1 || \
-            gh release create senaste --title "Loggprogrammet" \
-              --notes "Den senaste byggda versionen. Ladda ner Loggprogrammet.exe och dubbelklicka."
-          gh release upload senaste dist/Loggprogrammet.exe --clobber
+            gh release create senaste --title "Loggprogrammet" --notes "$noter"
+          gh release edit senaste --notes "$noter"
+          gh release delete-asset senaste Loggprogrammet.exe -y || true
+          gh release upload senaste dist/Loggprogrammet-setup.exe --clobber
           gh release upload senaste dist/version.txt --clobber
