@@ -2,20 +2,26 @@
 
 Loggen läses en gång i sekunden. Det är en läsning av en fil på den egna datorn, inget anrop över
 nätet: Windows säger inte pålitligt till när en fil som spelet håller öppen växer.
+
+Knappen Update frågar GitHub bara när någon klickar; arbetet står i `uppdateringen.py`. Hämtningen
+går i en egen tråd så att fönstret och följaren inte står still under tiden.
 """
 
 from __future__ import annotations
 
+import threading
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
 
-from loggprogrammet import installningar
+from loggprogrammet import installningar, uppdateringen
 from loggprogrammet.foljaren import Foljaren
 from loggprogrammet.loggrader import Dod, las
 from loggprogrammet.pullar import Pull, Pullar, kort_namn
+from loggprogrammet.uppdateringen import Senaste
 from loggprogrammet.valet import Valet
+from loggprogrammet.version import VERSION
 
 VARV_MS = 1000
 
@@ -33,9 +39,15 @@ class Fonstret:
         self.status = tk.Label(topp, anchor="w", justify="left", font=("Segoe UI", 9))
         self.status.pack(side="left", fill="x", expand=True)
         tk.Button(topp, text="Logs folder…", command=self.valj_mapp).pack(side="right")
+        self.uppdatering = tk.Button(topp, text="Update", width=11, command=self.uppdatera)
+        self.uppdatering.pack(side="right", padx=(0, 6))
 
         self.lista = tk.Listbox(rot, font=("Segoe UI", 10), activestyle="none")
         self.lista.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+
+        exe = uppdateringen.var_jag_ligger()
+        if exe:
+            uppdateringen.stada(exe)
 
         mapp = installningar.loggmapp()
         if mapp:
@@ -94,6 +106,59 @@ class Fonstret:
     def skriv(self, pull: Pull, vad: str) -> None:
         rad = f"{pull.slut:%H:%M}  {pull.boss} {pull.svarighetsgrad}  {pull.langd}  {vad}"
         self.lista.insert(0, rad)
+
+    def uppdatera(self) -> None:
+        exe = uppdateringen.var_jag_ligger()
+        if exe is None:
+            messagebox.showinfo("Update", "Only Loggprogrammet.exe can update itself.")
+            return
+        self.uppdatering.config(state="disabled", text="Checking…")
+        threading.Thread(target=self._kolla, args=(exe,), daemon=True).start()
+
+    def _kolla(self, exe: Path) -> None:
+        try:
+            senaste = uppdateringen.senaste()
+        except Exception as fel:
+            self.rot.after(0, self._misslyckades, fel)
+            return
+        self.rot.after(0, self._fraga, exe, senaste)
+
+    def _fraga(self, exe: Path, senaste: Senaste) -> None:
+        if senaste.version == VERSION:
+            self._knappen("Up to date")
+            return
+        fraga = f"Version {senaste.version} is out (this is {VERSION}). Update and restart now?"
+        if not messagebox.askyesno("Update", fraga):
+            self._knappen()
+            return
+        self.uppdatering.config(text="Downloading…")
+        threading.Thread(target=self._hamta, args=(exe, senaste), daemon=True).start()
+
+    def _hamta(self, exe: Path, senaste: Senaste) -> None:
+        try:
+            uppdateringen.byt_ut(exe, uppdateringen.ladda_ner(), senaste.sha256)
+        except Exception as fel:
+            self.rot.after(0, self._misslyckades, fel)
+            return
+        self.rot.after(0, self._starta_om, exe)
+
+    def _starta_om(self, exe: Path) -> None:
+        try:
+            uppdateringen.starta(exe)
+        except OSError as fel:
+            self._misslyckades(f"{fel}. The new version is in place; start it again by hand.")
+            return
+        self.rot.destroy()
+
+    def _misslyckades(self, fel: object) -> None:
+        self._knappen()
+        messagebox.showerror("Update", f"Could not update: {fel}")
+
+    def _knappen(self, text: str = "Update") -> None:
+        """Knappen tillbaka. Ett besked på den står kvar några sekunder, sedan står det Update igen."""
+        self.uppdatering.config(state="normal", text=text)
+        if text != "Update":
+            self.rot.after(4000, self._knappen)
 
 
 def main() -> None:

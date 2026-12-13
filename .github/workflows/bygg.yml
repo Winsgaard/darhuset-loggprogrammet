@@ -29,11 +29,24 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pyinstaller==6.11.1
+      # Programmet får veta vilken version det är: commitens korta id. Knappen Update jämför det
+      # med version.txt i releasen.
+      - name: Versionen bakas in
+        shell: bash
+        run: printf 'VERSION = "%s"\n' "${GITHUB_SHA::7}" > loggprogrammet/version.py
       - run: pyinstaller --onefile --windowed --name Loggprogrammet --paths . start.py
+      - name: Versionsfilen
+        shell: bash
+        run: |
+          summa=$(sha256sum dist/Loggprogrammet.exe | cut -d' ' -f1)
+          printf '%s\n%s\n' "${GITHUB_SHA::7}" "$summa" > dist/version.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Loggprogrammet
-          path: dist/Loggprogrammet.exe
+          path: |
+            dist/Loggprogrammet.exe
+            dist/version.txt
+      # .exe-filen först och version.txt sist, så att ingen hittar en version vars fil inte finns.
       - name: Lägg den under releasen
         if: github.event_name == 'push'
         shell: bash
@@ -44,3 +57,4 @@ jobs:
             gh release create senaste --title "Loggprogrammet" \
               --notes "Den senaste byggda versionen. Ladda ner Loggprogrammet.exe och dubbelklicka."
           gh release upload senaste dist/Loggprogrammet.exe --clobber
+          gh release upload senaste dist/version.txt --clobber
