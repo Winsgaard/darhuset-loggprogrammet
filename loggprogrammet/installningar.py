@@ -46,3 +46,14 @@ def valj_loggmapp(mapp: Path) -> None:
     värden = las()
     värden["loggmapp"] = str(mapp)
     spara(värden)
+
+
+def nyckel() -> str | None:
+    """Nyckeln mot sajten. Den finns bara här på datorn, aldrig i repot."""
+    return las().get("nyckel") or None
+
+
+def spara_nyckel(värde: str) -> None:
+    värden = las()
+    värden["nyckel"] = värde
+    spara(värden)

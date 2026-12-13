@@ -2,8 +2,8 @@
 
 Ett litet Windows-program som Joakim kör under raiden. Det läser spelets stridslogg
 (`WoWCombatLog*.txt` i `World of Warcraft\_retail_\Logs`) och ska säga till Dårhuset hub
-(darhuset.app, repot `Winsgaard/darhuset-hub`) var en pull slutar, så att sajten hämtar den från
-Warcraft Logs utan att fråga om och om igen. Python med tkinter. GitHub bygger det till
+(darhuset.app, repot `Winsgaard/darhuset-hub`) var en wipe började, och på sikt var en pull slutar,
+så att sajten hämtar den från Warcraft Logs utan att fråga om och om igen. Python med tkinter. GitHub bygger det till
 ett installationsprogram, `Loggprogrammet-setup.exe`.
 
 ## Arbetssätt
@@ -38,7 +38,16 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
   dödsfallen och fasbytena i ordning, fasbytena i fetstil. Raidledaren klickar på det där pullen
   var förlorad, och det som händer efter räknas inte; ett fasbyte betyder att wipen började där.
   Inget val på två minuter, eller ett stängt fönster, betyder att sajtens egen
-  uträkning av wipen gäller. Vid en kill öppnas inget.
+  uträkning av wipen gäller, och inget skickas. Vid en kill öppnas inget.
+* **Sajten** (`sajten.py`, `sandningen.py`): valet skickas till `/loggprogrammet/wipe` med boss,
+  svårighetsgrad, start och slut i datorns klocka och tidszon, och valets namn och tid in i
+  pullen. Sajten hittar pullen på starttiden och sätter valet som admins Wipe here; hur står i
+  darhuset-hubs `docs/lyssnaren.md`. Sajtens svar står sist på pullens rad (on site, waits for the
+  log, site found no such death, eller varför det inte kom fram). Det som inte kom fram skickas
+  igen nästa gång något kommer fram eller en nyckel sparas. Skicka i en egen tråd.
+* **Nyckeln** skapar admin under Admin → System på sajten. Den klistras in med Site key, sparas i
+  `loggprogrammet.json` och provas direkt mot `/loggprogrammet/key`. Utan rätt nyckel tar sajten
+  inte emot något, så repot och programmet kan vara publika.
 * Loggmappen hittas bland de vanliga platserna eller väljs med knappen, och sparas i
   `%APPDATA%\Darhuset\loggprogrammet.json`.
 * **Installationen** (`installation.iss`, Inno Setup): bara för det egna kontot, utan
@@ -55,10 +64,6 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
 
 ## Kvar
 
-1. **Sajten tar emot pullen.** En nyckel som admin skapar i adminpanelen och klistrar in i
-   programmet; programmet skickar boss, svårighetsgrad, start, slut och valt dödsfall. Sajten letar
-   själv upp guildets senaste logg och pullen med samma boss och en starttid inom någon minut — det
-   ska fungera fast någon annan laddar upp loggen.
-2. **Sajten hämtar en minut efter pullens slut**, en gång. Saknas pullen tas den med nästa gång
-   programmet hör av sig.
-3. **Lyssnaren i darhuset-hub tas bort**, med sitt frågande var 15:e sekund.
+1. **Sajten hämtar en minut efter pullens slut**, en gång. Programmet skickar då varje pull, också
+   kills. Saknas pullen tas den med nästa gång programmet hör av sig.
+2. **Lyssnaren i darhuset-hub tas bort**, med sitt frågande var 15:e sekund.
