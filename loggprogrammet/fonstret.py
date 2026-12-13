@@ -17,6 +17,7 @@ from tkinter import filedialog, messagebox
 
 from loggprogrammet import installningar, uppdateringen
 from loggprogrammet.foljaren import Foljaren
+from loggprogrammet.faser import Fas
 from loggprogrammet.loggrader import Dod, las
 from loggprogrammet.pullar import Pull, Pullar, kort_namn
 from loggprogrammet.uppdateringen import Senaste
@@ -93,9 +94,11 @@ class Fonstret:
         else:
             Valet(self.rot, pull, self.valt)
 
-    def valt(self, pull: Pull, d: Dod | None) -> None:
+    def valt(self, pull: Pull, d: Dod | Fas | None) -> None:
         if d is None:
             self.skriv(pull, "Wipe · site decides")
+        elif isinstance(d, Fas):
+            self.skriv(pull, f"Wipe · cut at {pull.in_i_pullen(d)} {d.namn}")
         else:
             self.skriv(pull, f"Wipe · cut at {pull.in_i_pullen(d)} {kort_namn(d.namn)}")
 
