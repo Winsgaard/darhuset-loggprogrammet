@@ -1,4 +1,4 @@
-"""Det som körs när man dubbelklickar på Loggprogrammet.exe."""
+"""Det som körs när man dubbelklickar på WipeCall.exe."""
 
 from loggprogrammet.fonstret import main
 

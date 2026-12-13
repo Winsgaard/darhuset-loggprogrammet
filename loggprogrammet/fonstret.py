@@ -34,7 +34,7 @@ VARV_MS = 1000
 class Fonstret:
     def __init__(self, rot: tk.Tk) -> None:
         self.rot = rot
-        rot.title("Dårhuset log program")
+        rot.title("WipeCall")
         rot.minsize(420, 260)
         self.pullar = Pullar()
         self.foljaren: Foljaren | None = None
@@ -151,7 +151,7 @@ class Fonstret:
 
     def uppdatera(self) -> None:
         if not uppdateringen.installerat():
-            messagebox.showinfo("Update", "Only the installed Loggprogrammet can update itself.")
+            messagebox.showinfo("Update", "Only the installed WipeCall can update itself.")
             return
         self.uppdatering.config(state="disabled", text="Checking…")
         threading.Thread(target=self._kolla, daemon=True).start()

@@ -1,10 +1,10 @@
-# Loggprogrammet
+# WipeCall
 
-Ett litet Windows-program som Joakim kör under raiden. Det läser spelets stridslogg
+WipeCall (repot och koden heter loggprogrammet) är ett litet Windows-program som Joakim kör under raiden. Det läser spelets stridslogg
 (`WoWCombatLog*.txt` i `World of Warcraft\_retail_\Logs`) och ska säga till Dårhuset hub
 (darhuset.app, repot `Winsgaard/darhuset-hub`) var en wipe började, och på sikt var en pull slutar,
 så att sajten hämtar den från Warcraft Logs utan att fråga om och om igen. Python med tkinter. GitHub bygger det till
-ett installationsprogram, `Loggprogrammet-setup.exe`.
+ett installationsprogram, `WipeCall-setup.exe`.
 
 ## Arbetssätt
 
@@ -45,13 +45,13 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
   darhuset-hubs `docs/lyssnaren.md`. Sajtens svar står sist på pullens rad (on site, waits for the
   log, site found no such death, eller varför det inte kom fram). Det som inte kom fram skickas
   igen nästa gång något kommer fram eller en nyckel sparas. Skicka i en egen tråd.
-* **Nyckeln** skapar admin under Admin → System på sajten. Den klistras in med Site key, sparas i
+* **Nyckeln** skapar admin under Admin → System → WipeCall på sajten. Den klistras in med Site key, sparas i
   `loggprogrammet.json` och provas direkt mot `/loggprogrammet/key`. Utan rätt nyckel tar sajten
   inte emot något, så repot och programmet kan vara publika.
 * Loggmappen hittas bland de vanliga platserna eller väljs med knappen, och sparas i
   `%APPDATA%\Darhuset\loggprogrammet.json`.
 * **Installationen** (`installation.iss`, Inno Setup): bara för det egna kontot, utan
-  administratör, i `%LOCALAPPDATA%\Programs\Darhuset Loggprogrammet`. Genväg i Startmenyn, och
+  administratör, i `%LOCALAPPDATA%\Programs\WipeCall` (den som installerade före namnbytet har kvar `Darhuset Loggprogrammet`; samma AppId gör det till samma program). Genväg i Startmenyn, och
   programmet startar när man loggar in. PyInstaller bygger en mapp, inte en enda .exe: en fil som
   packar upp sig själv vid varje start fick Windows att larma om trojan.
 * **Uppdateringen** (`uppdateringen.py`): knappen Update läser `version.txt` i releasen `senaste`

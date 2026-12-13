@@ -36,7 +36,7 @@ jobs:
         run: printf 'VERSION = "%s"\n' "${GITHUB_SHA::7}" > loggprogrammet/version.py
       # En mapp, inte en enda .exe: en fil som packar upp sig själv vid varje start är det som
       # får Windows att gissa på trojan. Mappen läggs i installationen nedan.
-      - run: pyinstaller --onedir --windowed --name Loggprogrammet --paths . start.py
+      - run: pyinstaller --onedir --windowed --name WipeCall --paths . start.py
       - name: Installationen
         shell: pwsh
         run: |
@@ -47,26 +47,27 @@ jobs:
       - name: Versionsfilen
         shell: bash
         run: |
-          summa=$(sha256sum dist/Loggprogrammet-setup.exe | cut -d' ' -f1)
+          summa=$(sha256sum dist/WipeCall-setup.exe | cut -d' ' -f1)
           printf '%s\n%s\n' "${GITHUB_SHA::7}" "$summa" > dist/version.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Loggprogrammet
+          name: WipeCall
           path: |
-            dist/Loggprogrammet-setup.exe
+            dist/WipeCall-setup.exe
             dist/version.txt
       # Setup-filen först och version.txt sist, så att ingen hittar en version vars fil inte finns.
-      # Den gamla Loggprogrammet.exe från tiden före installationen tas bort ur releasen.
+      # Filerna från tiden då programmet hette Loggprogrammet tas bort ur releasen.
       - name: Lägg den under releasen
         if: github.event_name == 'push'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          noter="Ladda ner Loggprogrammet-setup.exe och kör den. Därefter uppdaterar knappen Update programmet."
+          noter="Ladda ner WipeCall-setup.exe och kör den. Därefter uppdaterar knappen Update programmet."
           gh release view senaste >/dev/null 2>&1 || \
-            gh release create senaste --title "Loggprogrammet" --notes "$noter"
-          gh release edit senaste --notes "$noter"
+            gh release create senaste --title "WipeCall" --notes "$noter"
+          gh release edit senaste --title "WipeCall" --notes "$noter"
           gh release delete-asset senaste Loggprogrammet.exe -y || true
-          gh release upload senaste dist/Loggprogrammet-setup.exe --clobber
+          gh release delete-asset senaste Loggprogrammet-setup.exe -y || true
+          gh release upload senaste dist/WipeCall-setup.exe --clobber
           gh release upload senaste dist/version.txt --clobber

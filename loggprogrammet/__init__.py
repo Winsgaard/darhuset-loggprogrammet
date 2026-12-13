@@ -1,1 +1,1 @@
-"""Loggprogrammet: läser spelets stridslogg på raidledarens dator, se docs/loggprogrammet.md."""
+"""WipeCall: läser spelets stridslogg på raidledarens dator, se docs/loggprogrammet.md."""
