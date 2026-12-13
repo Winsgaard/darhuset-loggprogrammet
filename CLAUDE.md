@@ -3,15 +3,15 @@
 Ett litet Windows-program som Joakim kör under raiden. Det läser spelets stridslogg
 (`WoWCombatLog*.txt` i `World of Warcraft\_retail_\Logs`) och ska säga till Dårhuset hub
 (darhuset.app, repot `Winsgaard/darhuset-hub`) var en pull slutar, så att sajten hämtar den från
-Warcraft Logs utan att fråga om och om igen. Python med tkinter, byggt till en enda
-`Loggprogrammet.exe` av GitHub.
+Warcraft Logs utan att fråga om och om igen. Python med tkinter. GitHub bygger det till
+ett installationsprogram, `Loggprogrammet-setup.exe`.
 
 ## Arbetssätt
 
 Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste här:
 
 * **Joakim kodar inte.** Förklara på svenska i vardagliga ord.
-* **Ändringar går på en egen gren och in via PR till `main`.** En merge bygger om .exe-filen och
+* **Ändringar går på en egen gren och in via PR till `main`.** En merge bygger om setup-filen och
   lägger den under releasen `senaste`.
 * **Alla tester gröna innan PR**: `python -m pytest -q`. Samma sak körs på GitHub.
 * **Inga hemligheter i repot.** Nyckeln mot sajten sparas på Joakims dator, aldrig här.
@@ -36,12 +36,17 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
   uträkning av wipen gäller. Vid en kill öppnas inget.
 * Loggmappen hittas bland de vanliga platserna eller väljs med knappen, och sparas i
   `%APPDATA%\Darhuset\loggprogrammet.json`.
+* **Installationen** (`installation.iss`, Inno Setup): bara för det egna kontot, utan
+  administratör, i `%LOCALAPPDATA%\Programs\Darhuset Loggprogrammet`. Genväg i Startmenyn, och
+  programmet startar när man loggar in. PyInstaller bygger en mapp, inte en enda .exe: en fil som
+  packar upp sig själv vid varje start fick Windows att larma om trojan.
 * **Uppdateringen** (`uppdateringen.py`): knappen Update läser `version.txt` i releasen `senaste`
-  (versionen och .exe-filens SHA-256) och jämför med `version.py`, som bygget skriver över med
-  commitens korta id. Finns en nyare frågar programmet, hämtar, kollar summan, döper om sig själv
-  till `.gammal`, lägger den nya på sin plats och startar den. Inget kollas utan ett klick. **Repot
-  måste vara publikt**, annars lämnar GitHub inte ut filerna till programmet. Körs programmet från
-  källkoden uppdaterar det inget.
+  (versionen och setup-filens SHA-256) och jämför med `version.py`, som bygget skriver över med
+  commitens korta id. Finns en nyare frågar programmet, hämtar setup-filen, kollar summan, läser
+  in den igen (har Windows tagit bort den märks det där) och kör den tyst; installationen stänger
+  programmet, byter filerna och startar det igen. Inget kollas utan ett klick. **Repot måste vara
+  publikt**, annars lämnar GitHub inte ut filerna. Körs programmet från källkoden uppdaterar det
+  inget.
 
 ## Kvar
 

@@ -45,10 +45,6 @@ class Fonstret:
         self.lista = tk.Listbox(rot, font=("Segoe UI", 10), activestyle="none")
         self.lista.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
-        exe = uppdateringen.var_jag_ligger()
-        if exe:
-            uppdateringen.stada(exe)
-
         mapp = installningar.loggmapp()
         if mapp:
             self.folj(mapp)
@@ -108,22 +104,21 @@ class Fonstret:
         self.lista.insert(0, rad)
 
     def uppdatera(self) -> None:
-        exe = uppdateringen.var_jag_ligger()
-        if exe is None:
-            messagebox.showinfo("Update", "Only Loggprogrammet.exe can update itself.")
+        if not uppdateringen.installerat():
+            messagebox.showinfo("Update", "Only the installed Loggprogrammet can update itself.")
             return
         self.uppdatering.config(state="disabled", text="Checking…")
-        threading.Thread(target=self._kolla, args=(exe,), daemon=True).start()
+        threading.Thread(target=self._kolla, daemon=True).start()
 
-    def _kolla(self, exe: Path) -> None:
+    def _kolla(self) -> None:
         try:
             senaste = uppdateringen.senaste()
         except Exception as fel:
             self.rot.after(0, self._misslyckades, fel)
             return
-        self.rot.after(0, self._fraga, exe, senaste)
+        self.rot.after(0, self._fraga, senaste)
 
-    def _fraga(self, exe: Path, senaste: Senaste) -> None:
+    def _fraga(self, senaste: Senaste) -> None:
         if senaste.version == VERSION:
             self._knappen("Up to date")
             return
@@ -132,21 +127,22 @@ class Fonstret:
             self._knappen()
             return
         self.uppdatering.config(text="Downloading…")
-        threading.Thread(target=self._hamta, args=(exe, senaste), daemon=True).start()
+        threading.Thread(target=self._hamta, args=(senaste,), daemon=True).start()
 
-    def _hamta(self, exe: Path, senaste: Senaste) -> None:
+    def _hamta(self, senaste: Senaste) -> None:
         try:
-            uppdateringen.byt_ut(exe, uppdateringen.ladda_ner(), senaste.sha256)
+            setup = uppdateringen.ladda_ner(senaste)
         except Exception as fel:
             self.rot.after(0, self._misslyckades, fel)
             return
-        self.rot.after(0, self._starta_om, exe)
+        self.rot.after(0, self._installera, setup)
 
-    def _starta_om(self, exe: Path) -> None:
+    def _installera(self, setup: Path) -> None:
+        """Installationen stänger och startar programmet själv; det här fönstret går först."""
         try:
-            uppdateringen.starta(exe)
+            uppdateringen.installera(setup)
         except OSError as fel:
-            self._misslyckades(f"{fel}. The new version is in place; start it again by hand.")
+            self._misslyckades(fel)
             return
         self.rot.destroy()
 
