@@ -36,6 +36,12 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
   uträkning av wipen gäller. Vid en kill öppnas inget.
 * Loggmappen hittas bland de vanliga platserna eller väljs med knappen, och sparas i
   `%APPDATA%\Darhuset\loggprogrammet.json`.
+* **Uppdateringen** (`uppdateringen.py`): knappen Update läser `version.txt` i releasen `senaste`
+  (versionen och .exe-filens SHA-256) och jämför med `version.py`, som bygget skriver över med
+  commitens korta id. Finns en nyare frågar programmet, hämtar, kollar summan, döper om sig själv
+  till `.gammal`, lägger den nya på sin plats och startar den. Inget kollas utan ett klick. **Repot
+  måste vara publikt**, annars lämnar GitHub inte ut filerna till programmet. Körs programmet från
+  källkoden uppdaterar det inget.
 
 ## Kvar
 
