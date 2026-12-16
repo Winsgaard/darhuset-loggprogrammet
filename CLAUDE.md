@@ -3,7 +3,7 @@
 WipeCall (repot och koden heter loggprogrammet) är ett litet Windows-program som Joakim kör under raiden. Det läser spelets stridslogg
 (`WoWCombatLog*.txt` i `World of Warcraft\_retail_\Logs`) och ska säga till Dårhuset hub
 (darhuset.app, repot `Winsgaard/darhuset-hub`) var en wipe började, och på sikt var en pull slutar,
-så att sajten hämtar den från Warcraft Logs utan att fråga om och om igen. Python med tkinter. GitHub bygger det till
+så att sajten hämtar den från Warcraft Logs utan att fråga om och om igen. Python med tkinter, och pystray för ikonen vid klockan. GitHub bygger det till
 ett installationsprogram, `WipeCall-setup.exe`.
 
 ## Arbetssätt
@@ -50,6 +50,10 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
   inte emot något, så repot och programmet kan vara publika.
 * Loggmappen hittas bland de vanliga platserna eller väljs med knappen, och sparas i
   `%APPDATA%\Darhuset\loggprogrammet.json`.
+* **Ögonen** (`faltet.py`, `ogonen.ico`): Dårhusets ögon, ritade ur sajtens `favicon.svg`, är
+  programmets ikon i fönstret, på .exe-filen, genvägarna och installationen. **Minimeras fönstret
+  ligger programmet som ögonen vid klockan** i stället för i aktivitetsfältet; ett klick tar fram
+  det, högerklick ger Show och Quit. Krysset stänger programmet som förut.
 * **Installationen** (`installation.iss`, Inno Setup): bara för det egna kontot, utan
   administratör, i `%LOCALAPPDATA%\Programs\WipeCall` (den som installerade före namnbytet har kvar `Darhuset Loggprogrammet`; samma AppId gör det till samma program). Genväg i Startmenyn, och
   programmet startar när man loggar in. PyInstaller bygger en mapp, inte en enda .exe: en fil som

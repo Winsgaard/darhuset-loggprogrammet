@@ -19,6 +19,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog
 
 from loggprogrammet import installningar, sajten, uppdateringen
+from loggprogrammet.faltet import Faltet, satt_ikon
 from loggprogrammet.foljaren import Foljaren
 from loggprogrammet.faser import Fas
 from loggprogrammet.loggrader import Dod, las
@@ -205,5 +206,10 @@ class Fonstret:
 
 def main() -> None:
     rot = tk.Tk()
+    satt_ikon(rot)
+    faltet = Faltet(rot)
     Fonstret(rot)
-    rot.mainloop()
+    try:
+        rot.mainloop()
+    finally:
+        faltet.stang()

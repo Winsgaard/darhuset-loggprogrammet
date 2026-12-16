@@ -3,9 +3,9 @@ name = "darhuset-loggprogrammet"
 version = "0.1.0"
 description = "Läser spelets stridslogg under raiden och säger till Dårhuset hub var en pull slutar"
 requires-python = ">=3.12"
-# Bara standardbiblioteket: tkinter för fönstret. PyInstaller och pytest står i bygget, se
-# .github/workflows/bygg.yml.
-dependencies = []
+# tkinter för fönstret, pystray och Pillow för ögonen vid klockan. Programmet går utan de två,
+# då utan ögonen. PyInstaller och pytest står i bygget, se .github/workflows/bygg.yml.
+dependencies = ["pystray==0.19.5", "Pillow==11.0.0"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

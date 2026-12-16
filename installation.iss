@@ -30,6 +30,7 @@ SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayName=WipeCall
 UninstallDisplayIcon={app}\WipeCall.exe
+SetupIconFile=loggprogrammet\ogonen.ico
 CloseApplications=force
 RestartApplications=no
 
