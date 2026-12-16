@@ -54,6 +54,8 @@ Samma som i darhuset-hub, läs dess `CLAUDE.md` för helheten. Det viktigaste h�
   programmets ikon i fönstret, på .exe-filen, genvägarna och installationen. **Minimeras fönstret
   ligger programmet som ögonen vid klockan** i stället för i aktivitetsfältet; ett klick tar fram
   det, högerklick ger Show och Quit. Krysset stänger programmet som förut.
+  **Vid inloggningen startar det gömt**: genvägen i Autostart har `--hidden`. Startmenyn och
+  omstarten efter Update visar fönstret.
 * **Installationen** (`installation.iss`, Inno Setup): bara för det egna kontot, utan
   administratör, i `%LOCALAPPDATA%\Programs\WipeCall` (den som installerade före namnbytet har kvar `Darhuset Loggprogrammet`; samma AppId gör det till samma program). Genväg i Startmenyn, och
   programmet startar när man loggar in. PyInstaller bygger en mapp, inte en enda .exe: en fil som

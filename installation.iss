@@ -48,7 +48,8 @@ Source: "dist\WipeCall\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{userprograms}\WipeCall"; Filename: "{app}\WipeCall.exe"
-Name: "{userstartup}\WipeCall"; Filename: "{app}\WipeCall.exe"
+; Vid inloggningen startar programmet gömt, som ögonen vid klockan.
+Name: "{userstartup}\WipeCall"; Filename: "{app}\WipeCall.exe"; Parameters: "--hidden"
 
 [Run]
 Filename: "{app}\WipeCall.exe"; Description: "Start WipeCall"; Flags: nowait postinstall

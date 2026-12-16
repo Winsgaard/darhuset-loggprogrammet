@@ -12,6 +12,7 @@ pullens rad. Nyckeln klistras in med Site key och provas mot sajten direkt.
 
 from __future__ import annotations
 
+import sys
 import threading
 import tkinter as tk
 from datetime import datetime
@@ -30,6 +31,7 @@ from loggprogrammet.valet import Valet
 from loggprogrammet.version import VERSION
 
 VARV_MS = 1000
+GOMD = "--hidden"
 
 
 class Fonstret:
@@ -209,6 +211,10 @@ def main() -> None:
     satt_ikon(rot)
     faltet = Faltet(rot)
     Fonstret(rot)
+    # Genvägen som startar programmet vid inloggningen ber om det. Utan ögonen vid klockan vore
+    # fönstret inte att hitta, så då visas det ändå.
+    if GOMD in sys.argv and faltet.ikon is not None:
+        rot.withdraw()
     try:
         rot.mainloop()
     finally:
